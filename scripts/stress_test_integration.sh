@@ -10,11 +10,12 @@ set -euo pipefail
 # ============================================================
 
 GO="/opt/homebrew/bin/go"
-LOG_DIR="~/stress_logs"
-NANOCODE_DIR="~/nanocode-go"
-VAPOR_BIN="~/npu_server/.build/debug/npu_server"
+LOG_DIR="/Users/cyrustalladen26/Documents/Antigravity-Claude/output-Apr11/stress_logs"
+NANOCODE_DIR="/Users/cyrustalladen26/Documents/Antigravity-Claude/output-Apr11/nanocode-go"
+VAPOR_BIN="/Users/cyrustalladen26/Documents/Antigravity-Claude/output-Apr11/npu_server/.build/debug/npu_server"
 MAIN_BRAIN_URL="http://localhost:8080"
 WORKER_URL="http://localhost:8085"
+export MAX_CONCURRENCY=3
 
 mkdir -p "$LOG_DIR"
 

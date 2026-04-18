@@ -267,3 +267,117 @@ This document outlines a technical architecture for building a high-performance 
 
 **Workflow Integration:** 
 This Swift/ANE server acts as a rapid "Inference Sidecar." A larger Main Brain delegates partitioned tasks (e.g., summarizing 5 files at once) over JSON-RPC. The Swift server processes them in parallel across the NPU pool and hands the aggregated context back to the Main Brain, significantly multiplying the total throughput of an Apple Silicon machine.
+
+
+No, the model at [anemll-Qwen-Qwen3-1.7B-ctx2048_0.3.5](https://huggingface.co/anemll/anemll-Qwen-Qwen3-1.7B-ctx2048_0.3.5) **does not need to be reconverted.**
+
+The **ANEMLL** project (Artificial Neural Engine Machine Learning Library) is specifically designed to provide pre-converted, ANE-optimized weights. The repository already contains the `.mlpackage` or compiled `.mlmodelc` files required for Core ML.
+
+### Why it is ready to use:
+1.  **ANE-Optimized:** These models are already structured to ensure they run on the Neural Engine (NPU) rather than falling back to the GPU/CPU.
+2.  **Compiled for Distribution:** The repository includes "unzipped MLMODELC files" which are the compiled versions of Core ML models. These can be loaded directly by the `MLModel` initializer you provided.
+
+### Implementation Checklist for your Swift Server:
+
+Your current loading code is correct for targeting the NPU. However, for an LLM like Qwen 3, ensure you handle the following:
+
+* **Model Format:** Ensure you have downloaded the folder ending in `.mlmodelc`. If the repo only provides the `.mlpackage`, you may need to "compile" it once using `xcrun coremlcompiler compile MyModel.mlpackage .` or simply let Xcode compile it if you are adding it to a project bundle.
+* **Tokenization:** Core ML models do not handle raw text. You will need a Swift-based tokenizer (like [Swift Transformers](https://github.com/huggingface/swift-transformers) or the one provided in the ANEMLL repo) to convert your input strings into the multi-dimensional arrays (`MLMultiArray`) the model expects.
+* **Weight Streaming:** For a 1.7B parameter model on a server, use `config.allowLowPrecisionAccumulationOnGPU = true` if you ever fall back to GPU, but for NPU, your current `computeUnits = .neuralEngine` is optimal.
+
+### Proper Loading Pattern
+If you are loading the `.mlmodelc` folder directly from your server's file system:
+
+```swift
+let config = MLModelConfiguration()
+config.computeUnits = .neuralEngine 
+
+// If the folder is in your resources:
+guard let modelURL = Bundle.main.url(forResource: "anemll-Qwen3", withExtension: "mlmodelc") else {
+    fatalError("Model not found")
+}
+
+// Load it
+let model = try MLModel(contentsOf: modelURL, configuration: config)
+```
+
+**Summary:** You are good to go. Just download the files and ensure your Swift server environment has access to the Apple Neural Engine (i.e., it is running on Apple Silicon hardware like an M1/M2/M3 Mac).
+
+Switching from a Python wrapper (typically using PyTorch/MPS or MLX) to a native Swift CoreML implementation using the **ANEMLL** weights provides a massive architectural shift. In high-parallel server environments, you move the workload from the general-purpose GPU (shared with the UI and other tasks) to the **Apple Neural Engine (ANE)**, a dedicated hardware block designed specifically for matrix math.
+
+Here is the expected performance breakdown:
+
+### 1. Token Speed: Consistency vs. Peak
+* **The "Python Penalty":** In a Python environment, global interpreter lock (GIL) and FFI (Foreign Function Interface) overhead can create "jitter" in token generation, especially under high load.
+* **Swift/CoreML Native:** You can expect **20-40% faster "time-to-first-token"** because Swift's memory management is significantly more efficient at preparing tensors for the NPU.
+* **Throughput:** While the M-series GPU is raw "muscle," the ANE is a "specialist." For a 1.7B model, the ANE can often match GPU speeds (~40-70 tokens/sec depending on the chip) but does so while leaving the GPU 100% free for other tasks (like image processing or system UI).
+
+### 2. Thermal Management: The Efficiency Gap
+This is where the biggest win occurs. Python wrappers using the GPU (Metal) consume significantly more wattage than the ANE.
+* **Wattage Reduction:** The ANE is roughly **3x to 5x more power-efficient** than the GPU for the same number of operations. 
+* **Throttling Prevention:** Because the ANE is physically separated from the CPU/GPU clusters on the die, using it spreads the thermal load. In a "high parallel run" (multiple simultaneous requests), a GPU-based server will heat up the entire SOC, leading to clock-speed throttling. ANE-based inference stays "cool" for much longer, maintaining a stable token rate during long-duration stress.
+
+### 3. High Parallelism (Concurrent Requests)
+Core ML handles concurrency differently than Python's `asyncio` or threading:
+* **Independent Pipelines:** You can instantiate multiple `MLModel` instances or use a single instance with multiple `prediction(from:)` calls. Core ML’s scheduler is much better at "interleaving" these on the hardware than a Python-to-Metal bridge.
+* **Memory Footprint:** Using ANEMLL's ANE-optimized weights (often quantized to INT8 or mixed-precision) results in a much smaller memory footprint than standard Python FP16 models. This allows you to fit **more parallel model instances** in unified memory before hitting swap.
+
+---
+
+### Performance Summary Table
+
+| Metric | Python (PyTorch/MLX) | Swift + ANEMLL (CoreML/ANE) |
+| :--- | :--- | :--- |
+| **Orchestration Overhead** | High (Interpreter + FFI) | Low (Native Compiled Code) |
+| **Primary Compute** | GPU (Metal) | ANE (Neural Engine) |
+| **Thermal Profile** | High (Rapidly hits T-limit) | Low (Highly efficient) |
+| **Stability** | Variable (Dependent on OS load) | High (Dedicated Hardware Logic) |
+| **Energy Consumption** | ~10-20W (sustained) | ~2-5W (sustained) |
+
+### Pro-Tip for your Server:
+To maximize parallel performance, ensure you set:
+`config.allowLowPrecisionAccumulationOnGPU = true` 
+Even though you are targeting the NPU, this flag allows the system to use the GPU as a "backup" or "assist" without a massive performance hit if the NPU scheduler gets temporarily saturated by too many simultaneous requests.
+
+
+No, the model at [anemll-Qwen-Qwen3-1.7B-ctx2048_0.3.5](https://huggingface.co/anemll/anemll-Qwen-Qwen3-1.7B-ctx2048_0.3.5) **does not need to be reconverted.**
+
+The **ANEMLL** project (Artificial Neural Engine Machine Learning Library) is specifically designed to provide pre-converted, ANE-optimized weights. The repository already contains the `.mlpackage` or compiled `.mlmodelc` files required for Core ML.
+
+### Why it is ready to use:
+1.  **ANE-Optimized:** These models are already structured to ensure they run on the Neural Engine (NPU) rather than falling back to the GPU/CPU.
+2.  **Compiled for Distribution:** The repository includes "unzipped MLMODELC files" which are the compiled versions of Core ML models. These can be loaded directly by the `MLModel` initializer you provided.
+
+### Implementation Checklist for your Swift Server:
+
+Your current loading code is correct for targeting the NPU. However, for an LLM like Qwen 3, ensure you handle the following:
+
+* **Model Format:** Ensure you have downloaded the folder ending in `.mlmodelc`. If the repo only provides the `.mlpackage`, you may need to "compile" it once using `xcrun coremlcompiler compile MyModel.mlpackage .` or simply let Xcode compile it if you are adding it to a project bundle.
+* **Tokenization:** Core ML models do not handle raw text. You will need a Swift-based tokenizer (like [Swift Transformers](https://github.com/huggingface/swift-transformers) or the one provided in the ANEMLL repo) to convert your input strings into the multi-dimensional arrays (`MLMultiArray`) the model expects.
+* **Weight Streaming:** For a 1.7B parameter model on a server, use `config.allowLowPrecisionAccumulationOnGPU = true` if you ever fall back to GPU, but for NPU, your current `computeUnits = .neuralEngine` is optimal.
+
+### Proper Loading Pattern
+If you are loading the `.mlmodelc` folder directly from your server's file system:
+
+```swift
+let config = MLModelConfiguration()
+config.computeUnits = .neuralEngine 
+
+// If the folder is in your resources:
+guard let modelURL = Bundle.main.url(forResource: "anemll-Qwen3", withExtension: "mlmodelc") else {
+    fatalError("Model not found")
+}
+
+// Load it
+let model = try MLModel(contentsOf: modelURL, configuration: config)
+```
+
+**Summary:** You are good to go. Just download the files and ensure your Swift server environment has access to the Apple Neural Engine (i.e., it is running on Apple Silicon hardware like an M1/M2/M3 Mac).
+
+To maximize parallel performance, ensure you set:
+```swift
+config.allowLowPrecisionAccumulationOnGPU = true
+```
+
+Even though you are targeting the NPU, this flag allows the system to use the GPU as a "backup" or "assist" without a massive performance hit if the NPU scheduler gets temporarily saturated by too many simultaneous requests.
+

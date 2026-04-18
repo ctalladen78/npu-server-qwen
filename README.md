@@ -1,71 +1,61 @@
-# Swift Vapor NPU Server
+# npu_server — Pure Swift + CoreML NPU Inference Server
 
-A high-performance Swift Vapor server designed to provide parallel, NPU-accelerated inference for the `nanocode-go` ecosystem. This server acts as a bridge between Go-based orchestrators and Apple's Neural Engine (ANE) via the `Anemll` CoreML framework.
+High-performance, pure native Swift Vapor-based inference server for orchestrating CoreML Language Models over REST API.
 
-## 🚀 Key Features
+## V3 Architecture (Native Swift)
+This version completely eliminates the previous Python/`chat.py` subprocess overhead. It runs entirely native on macOS using:
+- **`CoreMLEngine`**: Direct interfacing with `.mlmodelc` binaries using Apple's `MLState` (macOS 15+) for efficient Key-Value cache preservation.
+- **`Accelerate / vDSP`**: Ultra-fast C-level multinomial logit sampling, Softmax, and Temperature scaling.
+- **`swift-transformers`**: Native Swift BPE token encoding mapping (Hugging Face).
 
-- **OpenAI Compatible**: Implements the standard `POST /v1/chat/completions` endpoint for seamless integration with existing AI tools.
-- **Parallel Inference**: Orchestrates a pool of `QwenSubagent` actors to execute multiple overlapping inference requests simultaneously.
-- **NPU Optimized**: Leverages `Anemll` to achieve 100% NPU residency for token generation (approx. 27-30 tokens/second per worker).
-- **Subagent Workflow Ready**: Specifically designed for the autonomous "planner-worker" architecture, allowing multiple subagents to work on isolated task branches.
-- **Configurable**: Environment-driven paths and performance tuning via a `.env` file.
+## Running
 
-## 📋 Prerequisites
+### Using `config.yaml`
 
-- **Swift 5.9+** (Vapor 4)
-- **C-based Dependencies**: `curl`, `lsof`, `jq` (for testing scripts).
-- **Python Inference Path**: An environment with `Anemll` and `coremltools` installed (configured in `.env`).
+Copy and customize `config.yaml` to your working directory:
 
-## ⚙️ Configuration
+```yaml
+port: 8080
+temperature: "0.3"
 
-Create a `.env` file in the root of this directory (already provided in the template) to customize your local paths:
-
-```env
-# Paths to your local Anemll environment
-PYTHON_PATH=/path/to/venv/bin/python3
-ANEMLL_SCRIPT_PATH=/path/to/Anemll/chat.py
-ANEMLL_META_PATH=/path/to/Anemll/meta.yaml
-
-# Performance parameters
-MAX_CONCURRENCY=3
-TEMPERATURE=0.3
-PORT=8085
+# Native CoreML Pipeline Paths
+embedPath: "/path/to/your/models/embed.mlmodelc"
+ffnPaths: 
+  - "/path/to/your/models/ffn_0.mlmodelc"
+  - "/path/to/your/models/ffn_1.mlmodelc"
+lmHeadPath: "/path/to/your/models/lmhead.mlmodelc"
+tokenizerPath: "/path/to/your/models/tokenizer"
 ```
 
-## 🛠️ Build & Run
-
-### 1. Build the Binary
+Then run the server:
 ```bash
-swift build -c release
-```
-
-### 2. Run the Server
-```bash
-# Using Swift Run
 swift run npu_server serve --hostname 0.0.0.0 --port 8085
-
-# Or running the compiled binary directly
-.build/release/npu_server serve
 ```
 
-## 🧪 Testing
+### Environment Variable Overrides
+`PORT`, `TEMPERATURE`, `EMBED_PATH`, `LM_HEAD_PATH`, `TOKENIZER_PATH`
 
-You can verify the server is active is active by hitting the OpenAI-compatible endpoint:
+## API
+
+### `POST /v1/chat/completions`
+OpenAI-compatible chat completion endpoint.
 
 ```bash
 curl -X POST http://localhost:8085/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen-npu",
-    "messages": [
-      {"role": "user", "content": "Explain quantum computing in one sentence."}
-    ]
-  }'
+  -d '{"messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-## 📊 Stress Testing
+## Stress Testing
 
-Included in the parent directory are stress testing scripts (`stress_test_parallel.sh` and `stress_test_integration.sh`) that benchmark the aggregate throughput across multiple concurrent workers.
+Run the parallel subagent stress test:
+```bash
+swift stress_test.swift 3
+```
 
-## 🛡️ License
-MIT
+## Integration with nanocode-go
+
+```bash
+cd nanocode-go
+go run cmd/nanocode-go/main.go --provider local --worker-url http://0.0.0.0:8085 --workflow
+```

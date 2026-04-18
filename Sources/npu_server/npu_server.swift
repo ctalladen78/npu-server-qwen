@@ -1,15 +1,30 @@
 import Vapor
 
 @main
-enum npu_server {
+struct NPUServer {
     static func main() async throws {
-        var env = try Environment.detect()
-        try LoggingSystem.bootstrap(from: &env)
+        let app = try await Application.make()
         
-        let app = Application(env)
-        defer { app.shutdown() }
+        // Load configuration
+        let config = ServerConfig.load()
         
-        try configure(app)
+        // Configuration
+        app.http.server.configuration.port = config.port ?? 8080
+        
+        // Increase body size limit if sending large prompts
+        app.routes.defaultMaxBodySize = "10mb"
+        
+        try routes(app)
+        
         try await app.execute()
     }
+}
+
+func routes(_ app: Application) throws {
+    app.get("hello") { req -> String in
+        return "Anemll NPU Server V3 is running!"
+    }
+    
+    // Register OpenAI-compatible chat completion routes
+    try subagentRoutes(app)
 }
