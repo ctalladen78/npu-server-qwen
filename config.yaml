@@ -1,0 +1,10 @@
+port: 8082
+temperature: "0.3"
+
+# CoreMLEngine Paths
+embedPath: "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_embeddings.mlmodelc"
+ffnPaths: 
+  - "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_FFN_PF_lut6_chunk_01of02.mlmodelc"
+  - "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_FFN_PF_lut6_chunk_02of02.mlmodelc"
+lmHeadPath: "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_lm_head_lut6.mlmodelc"
+tokenizerPath: "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll"

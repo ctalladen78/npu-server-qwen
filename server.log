@@ -1,0 +1,22 @@
+2026-04-19T21:38:55-0400 notice codes.vapor.application: [Vapor] Server started on http://127.0.0.1:8082
+2026-04-19T21:43:08-0400 info codes.vapor.application: request-id=3D6708DA-B899-46C8-B4AF-1F4C9C14F699 [Vapor] GET /status
+2026-04-19T21:43:08-0400 info codes.vapor.application: request-id=ED629CFF-CF1A-40F7-BEE9-125B4B13D562 [Vapor] POST /v1/chat/completions
+[Agent 0] Using mock mode: engine or tokenizer not loaded
+[Agent 2] Tokenizer loaded: true from /Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll
+[Agent 2] Loading CoreML: embed=/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_embeddings.mlmodelc, ffn=2 chunks, lmHead=/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_lm_head_lut6.mlmodelc
+[Agent 0] Tokenizer loaded: true from /Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll
+[Agent 0] Loading CoreML: embed=/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_embeddings.mlmodelc, ffn=2 chunks, lmHead=/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_lm_head_lut6.mlmodelc
+[Agent 1] Tokenizer loaded: true from /Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll
+[Agent 1] Loading CoreML: embed=/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_embeddings.mlmodelc, ffn=2 chunks, lmHead=/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/qwen_lm_head_lut6.mlmodelc
+[Agent 2] CoreML engine loaded successfully
+[Agent 0] CoreML engine loaded successfully
+[Agent 1] CoreML engine loaded successfully
+2026-04-19T21:43:32-0400 info codes.vapor.application: request-id=45B489BB-43C3-4A8E-9728-B5418DC351C5 [Vapor] GET /status
+2026-04-19T21:43:34-0400 info codes.vapor.application: request-id=5EC9C533-BB8B-4CB3-8B5B-1CD0FC4C0056 [Vapor] POST /v1/chat/completions
+2026-04-19T21:43:34-0400 info codes.vapor.application: request-id=A48BBC6F-1B94-424A-80E4-4ABE45193D27 [Vapor] POST /v1/chat/completions
+2026-04-19T21:43:34-0400 info codes.vapor.application: request-id=86672BBA-7156-42BC-855E-C6AD321B1B77 [Vapor] POST /v1/chat/completions
+[Agent 0] Encoding 15 prompt tokens
+[Agent 2] Encoding 15 prompt tokens
+[Agent 1] Encoding 15 prompt tokens
+2026-04-19T21:43:53-0400 info codes.vapor.application: request-id=5FA83DF1-12EA-49BF-92A8-2A9B29CEFDD3 [Vapor] POST /v1/chat/completions
+[Agent 1] Encoding 8 prompt tokens

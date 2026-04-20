@@ -1,0 +1,11 @@
+Building for debugging...
+[0/5] Write sources
+[1/5] Write swift-version--1AB21518FC5DEDBE.txt
+[3/7] Emitting module AnemllServer
+[4/7] Compiling AnemllServer InferenceManager.swift
+[5/9] Compiling AnemllServer AnemllServer.swift
+[6/9] Compiling AnemllServer SubagentController.swift
+[6/9] Write Objects.LinkFileList
+[7/9] Linking AnemllServer
+[8/9] Applying AnemllServer
+Build complete! (2.15s)
