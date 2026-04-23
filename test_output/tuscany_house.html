@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Italian Tuscany House</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #87CEEB; }
+        canvas { display: block; }
+        #info {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: #444;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            pointer-events: none;
+            z-index: 100;
+        }
+        h1 { margin: 0; font-size: 28px; font-weight: 300; letter-spacing: 2px; }
+        p { margin: 5px 0 0 0; font-size: 14px; opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h1>TUSCAN VILLA</h1>
+        <p>Interactive 3D Rendering • Drag to rotate • Scroll to zoom</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <script>
+        // 1. Scene Setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xa0d8ef); // Soft sky blue
+        scene.fog = new THREE.Fog(0xa0d8ef, 10, 50);
+
+        // 2. Camera Setup
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(12, 8, 15);
+
+        // 3. Renderer Setup
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        // 4. Controls
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 - 0.05; // Don't go below ground
+        controls.minDistance = 5;
+        controls.maxDistance = 30;
+
+        // 5. Lighting
+        const ambientLight = new THREE.AmbientLight(0xfffce0, 0.6); // Warm ambient
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffeebb, 0.8);
+        dirLight.position.set(10, 15, 10);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 50;
+        dirLight.shadow.camera.left = -15;
+        dirLight.shadow.camera.right = 15;
+        dirLight.shadow.camera.top = 15;
+        dirLight.shadow.camera.bottom = -15;
+        scene.add(dirLight);
+
+        // 6. Materials
+        const stuccoMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0xe8d5a7, // Warm Tuscan stucco beige
+            roughness: 0.9,
+            metalness: 0.1
+        });
+        
+        const roofMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0xb55132, // Terracotta red/brown
+            roughness: 0.8,
+            metalness: 0.1
+        });
+        
+        const woodMaterial = new THREE.MeshStandardMaterial({
+            color: 0x4a3219, // Dark rustic wood
+            roughness: 0.7
+        });
+
+        // 7. Grouping the House
+        const houseGroup = new THREE.Group();
+
+        // Main Base (Stucco Walls)
+        // Creating a more detailed structure that isn't just one box
+        const wallGeoMain = new THREE.BoxGeometry(6, 4.5, 4);
+        const wallMain = new THREE.Mesh(wallGeoMain, stuccoMaterial);
+        wallMain.position.y = 2.25;
+        wallMain.castShadow = true;
+        wallMain.receiveShadow = true;
+        houseGroup.add(wallMain);
+
+        // Right Wing (L-Shape layout typical in Tuscany)
+        const wallGeoWing = new THREE.BoxGeometry(2.5, 4.5, 3.5);
+        const wallWing = new THREE.Mesh(wallGeoWing, stuccoMaterial);
+        wallWing.position.set(4.25, 2.25, -0.25);
+        wallWing.castShadow = true;
+        wallWing.receiveShadow = true;
+        houseGroup.add(wallWing);
+
+        // Back Wing (Rear L-Shape Extension)
+        const backWingGeo = new THREE.BoxGeometry(4, 4.5, 4);
+        const backWing = new THREE.Mesh(backWingGeo, stuccoMaterial);
+        backWing.position.set(-2, 2.25, -4);
+        backWing.castShadow = true;
+        backWing.receiveShadow = true;
+        houseGroup.add(backWing);
+
+        // Detail trim on the stucco edges (corners)
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xd4bc8b, roughness: 1.0 });
+
+        // Roof Arrays (Terracotta)
+        // Main Roof
+        const roofGeoMain = new THREE.ConeGeometry(5, 2.5, 4);
+        const roofMain = new THREE.Mesh(roofGeoMain, roofMaterial);
+        roofMain.position.y = 5.75;
+        roofMain.rotation.y = Math.PI / 4;
+        roofMain.castShadow = true;
+        roofMain.receiveShadow = true;
+        houseGroup.add(roofMain);
+
+        // Wing Roof
+        const roofGeoWing = new THREE.ConeGeometry(2.5, 1.5, 4);
+        const roofWing = new THREE.Mesh(roofGeoWing, roofMaterial);
+        roofWing.position.set(4.25, 5.25, -0.25);
+        roofWing.rotation.y = Math.PI / 4;
+        roofWing.castShadow = true;
+        houseGroup.add(roofWing);
+
+        // Back Wing Roof
+        const roofGeoBackWing = new THREE.ConeGeometry(3.5, 2, 4);
+        const roofBackWing = new THREE.Mesh(roofGeoBackWing, roofMaterial);
+        roofBackWing.position.set(-2, 5.5, -4);
+        roofBackWing.rotation.y = Math.PI / 4;
+        roofBackWing.castShadow = true;
+        houseGroup.add(roofBackWing);
+
+        // Main Door
+        const doorGeo = new THREE.BoxGeometry(1.2, 2.5, 0.2);
+        const door = new THREE.Mesh(doorGeo, woodMaterial);
+        door.position.set(0, 1.25, 2.05); // Entryway
+        door.castShadow = true;
+        houseGroup.add(door);
+
+        // Stone Patio & Outdoor Stairs
+        const stoneMaterial = new THREE.MeshStandardMaterial({ color: 0xb5a68b, roughness: 0.9, metalness: 0.0 });
+        
+        // Front Patio Base
+        const patioGeo = new THREE.BoxGeometry(7, 0.4, 4);
+        const patio = new THREE.Mesh(patioGeo, stoneMaterial);
+        patio.position.set(0.5, 0.2, 4.0);
+        patio.receiveShadow = true;
+        houseGroup.add(patio);
+
+        // Side Patio (Pergola Area)
+        const sidePatioGeo = new THREE.BoxGeometry(4, 0.3, 5);
+        const sidePatio = new THREE.Mesh(sidePatioGeo, stoneMaterial);
+        sidePatio.position.set(-5, 0.15, 1.5);
+        sidePatio.receiveShadow = true;
+        houseGroup.add(sidePatio);
+
+        // Back Courtyard
+        const courtPatioGeo = new THREE.BoxGeometry(6, 0.3, 4);
+        const courtPatio = new THREE.Mesh(courtPatioGeo, stoneMaterial);
+        courtPatio.position.set(3, 0.15, -4);
+        courtPatio.receiveShadow = true;
+        houseGroup.add(courtPatio);
+
+        // Connecting Pathway
+        for(let i=0; i<6; i++) {
+            const pathStoneGeo = new THREE.BoxGeometry(1.2, 0.1, 0.8);
+            const pathStone = new THREE.Mesh(pathStoneGeo, stoneMaterial);
+            // interpolate between courtyard (1.5, -3.5) and side patio (-4, 1.5)
+            const t = i / 5;
+            const px = 1.5 * (1 - t) + (-4 * t);
+            const pz = -3.5 * (1 - t) + (1.5 * t);
+            pathStone.position.set(px, 0.05, pz);
+            pathStone.rotation.y = Math.atan2(1.5 - (-3.5), -4 - 1.5) + Math.PI/2;
+            pathStone.receiveShadow = true;
+            houseGroup.add(pathStone);
+        }
+
+        // Stucco Archway traversing the path
+        const archGroup = new THREE.Group();
+        const archPillarGeo = new THREE.BoxGeometry(0.5, 2.5, 0.5);
+        const pillarLeft = new THREE.Mesh(archPillarGeo, stuccoMaterial);
+        pillarLeft.position.set(-1.2, 1.25, 0);
+        pillarLeft.castShadow = true;
+        
+        const pillarRight = new THREE.Mesh(archPillarGeo, stuccoMaterial);
+        pillarRight.position.set(1.2, 1.25, 0);
+        pillarRight.castShadow = true;
+        
+        const archTopGeo = new THREE.TorusGeometry(1.2, 0.25, 8, 16, Math.PI);
+        const archTop = new THREE.Mesh(archTopGeo, stuccoMaterial);
+        archTop.position.set(0, 2.5, 0);
+        archTop.castShadow = true;
+        
+        archGroup.add(pillarLeft);
+        archGroup.add(pillarRight);
+        archGroup.add(archTop);
+        archGroup.position.set(-1.25, 0, -1);
+        archGroup.rotation.y = Math.PI / 4 + 0.2; // Angle it along the path
+        houseGroup.add(archGroup);
+
+        // Stone Stairs leading up to front patio
+        for(let i=0; i<3; i++) {
+            const stepGeo = new THREE.BoxGeometry(3, 0.2, 0.6);
+            const step = new THREE.Mesh(stepGeo, stoneMaterial);
+            step.position.set(0, (i * 0.2) + 0.1, 6.0 + (i * -0.4));
+            step.castShadow = true;
+            step.receiveShadow = true;
+            houseGroup.add(step);
+        }
+
+        // Wooden Pergola / Grapevine Shade over the side patio
+        const beamGeo = new THREE.BoxGeometry(0.15, 3.5, 0.15);
+        const horizBeamGeo = new THREE.BoxGeometry(4.5, 0.15, 0.15);
+
+        // Vertical Pillars
+        const pillars = [ {x: -3.3, z: 3.5}, {x: -6.7, z: 3.5}, {x: -6.7, z: -0.5} ];
+        pillars.forEach(p => {
+            const pillar = new THREE.Mesh(beamGeo, woodMaterial);
+            pillar.position.set(p.x, 1.75, p.z);
+            pillar.castShadow = true;
+            houseGroup.add(pillar);
+        });
+
+        // Horizontal Shade Beams
+        for(let i=0; i<6; i++) {
+            const crossBeam = new THREE.Mesh(horizBeamGeo, woodMaterial);
+            crossBeam.position.set(-5, 3.5, -0.5 + (i * 0.8));
+            crossBeam.castShadow = true;
+            houseGroup.add(crossBeam);
+        }
+
+        // Grapevine/Leaves over the Pergola
+        const vineMaterial = new THREE.MeshStandardMaterial({ color: 0x3d661b, roughness: 0.8 });
+        const shadeGeo = new THREE.BoxGeometry(4.6, 0.3, 4.6);
+        const shade = new THREE.Mesh(shadeGeo, vineMaterial);
+        shade.position.set(-5, 3.7, 1.5);
+        shade.castShadow = true;
+        houseGroup.add(shade);
+
+        // 2nd Floor Balcony 
+        const balconyFloorGeo = new THREE.BoxGeometry(3, 0.2, 1.5);
+        const balconyFloor = new THREE.Mesh(balconyFloorGeo, stoneMaterial);
+        balconyFloor.position.set(-0.5, 2.5, 2.75);
+        balconyFloor.castShadow = true;
+        houseGroup.add(balconyFloor);
+
+        // Balcony Railings
+        const railGeo = new THREE.BoxGeometry(0.1, 0.8, 0.1);
+        const handRailGeo = new THREE.BoxGeometry(3.1, 0.1, 1.6);
+        
+        // Handrail surrounding
+        // We'll construct simple segments
+        const railFront = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 0.1), woodMaterial);
+        railFront.position.set(-0.5, 3.3, 3.45);
+        houseGroup.add(railFront);
+        
+        // Balcony Window/Door
+        const balcDoorGeo = new THREE.BoxGeometry(1.0, 1.8, 0.2);
+        const balcDoor = new THREE.Mesh(balcDoorGeo, woodMaterial);
+        balcDoor.position.set(-0.5, 3.5, 2.05);
+        houseGroup.add(balcDoor);
+
+        // Windows with Shutters
+        const winConfig = [
+            { x: -2, y: 1.5, z: 2.05 },  // Ground floor left
+            { x: 1.5, y: 1.5, z: 2.05 }, // Ground floor right
+            { x: 2.0, y: 3.5, z: 2.05 }, // Second floor right
+            { x: 5.0, y: 1.5, z: 1.55 }  // Wing window
+        ];
+        
+        const windowMaterial = new THREE.MeshStandardMaterial({ color: 0x0a1128, roughness: 0.1, metalness: 0.8 });
+        const windowGeo = new THREE.BoxGeometry(1.0, 1.2, 0.1);
+        const shutterGeo = new THREE.BoxGeometry(0.5, 1.2, 0.05);
+        const shutterMaterial = new THREE.MeshStandardMaterial({ color: 0x2c4a30 }); // Rustic Green
+        
+        winConfig.forEach(pos => {
+            const win = new THREE.Mesh(windowGeo, windowMaterial);
+            win.position.set(pos.x, pos.y, pos.z);
+            win.rotation.y = pos.x === 5.0 ? Math.PI/2 : 0; // Rotate wing window
+            
+            const shutterLeft = new THREE.Mesh(shutterGeo, shutterMaterial);
+            shutterLeft.position.set(-0.75, 0, 0.1);
+            win.add(shutterLeft);
+            
+            const shutterRight = new THREE.Mesh(shutterGeo, shutterMaterial);
+            shutterRight.position.set(0.75, 0, 0.1);
+            win.add(shutterRight);
+
+            houseGroup.add(win);
+        });
+
+        // Terracotta Chimney
+        const chimneyGeo = new THREE.BoxGeometry(0.8, 2, 0.8);
+        const chimney = new THREE.Mesh(chimneyGeo, stuccoMaterial);
+        chimney.position.set(-1.5, 6.0, -0.5);
+        chimney.castShadow = true;
+        houseGroup.add(chimney);
+
+        scene.add(houseGroup);
+
+        // 8. Environment Base (Ground)
+        const groundGeo = new THREE.PlaneGeometry(50, 50);
+        const groundMat = new THREE.MeshStandardMaterial({ 
+            color: 0x5a7a3a, // Olive grass green
+            roughness: 1.0, 
+            metalness: 0.0 
+        });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // 9. Simple Cypress Trees (Common in Tuscany)
+        function createTree(x, z) {
+            const treeGroup = new THREE.Group();
+            
+            // Trunk
+            const trunkGeo = new THREE.CylinderGeometry(0.2, 0.2, 1);
+            const trunk = new THREE.Mesh(trunkGeo, woodMaterial);
+            trunk.position.y = 0.5;
+            trunk.castShadow = true;
+            treeGroup.add(trunk);
+            
+            // Leaves (Tall Cypress shape)
+            const leavesGeo = new THREE.ConeGeometry(0.8, 4, 8);
+            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x2e4222 }); // Dark cypress green
+            const leaves = new THREE.Mesh(leavesGeo, leavesMat);
+            leaves.position.y = 3;
+            leaves.castShadow = true;
+            treeGroup.add(leaves);
+            
+            treeGroup.position.set(x, 0, z);
+            scene.add(treeGroup);
+        }
+
+        createTree(-6, 4);
+        createTree(-8, 2);
+        createTree(5, -4);
+        createTree(7, 3);
+        
+        // 10. Animation Loop
+        const clock = new THREE.Clock();
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update(); // only required if controls.enableDamping or controls.autoRotate are set
+            
+            // Optional gentle pivot rotation to make the scene feel alive
+            // houseGroup.rotation.y = Math.sin(clock.getElapsedTime() * 0.2) * 0.1;
+            
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // 11. Handle Window Resize
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+    </script>
+</body>
+</html>

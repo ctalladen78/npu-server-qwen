@@ -1,0 +1,5 @@
+port: 8080
+pythonPath: "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/.venv/bin/python3"
+scriptPath: "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/chat.py"
+metaPath: "/Users/cyrustalladen26/Documents/Antigravity-Claude/Anemll-fork/Anemll/meta.yaml"
+temperature: "0.7"

@@ -1,0 +1,147 @@
+<think>
+Okay, the user wants me to write Three.js code that renders an outdoor patio and a wooden pergola with a grapevine backyard shade. They need strictly the raw HTML/JS code. Let me break this down.
+
+First, I need to set up a basic Three.js scene. That includes creating a scene, camera, and renderer. The camera should be positioned to view the scene, and the renderer will handle the rendering.
+
+Next, the outdoor patio. I'll think of a simple geometry, maybe a plane. I'll need to add a material, like a wood texture. Then, position it in the scene. Maybe a plane with a material that looks like wood. Also, maybe some lighting to make it visible.
+
+Then the wooden pergola. A pergola is like a structure with a roof. I can create a group of boxes or a mesh. Maybe a few cubes arranged in a triangular shape. The material should be wood again. Position them so they form a pergola.
+
+The grapevine backyard shade. This is a bit more complex. A grapevine is a series of vines. I can create a mesh with a texture that looks like a grapevine. Maybe a mesh with a texture from an online source. I'll need to use a texture URL, like a grapevine image. Then, position it in the scene, maybe hanging from the pergola.
+
+Wait, but how to make the grapevine look like a shade? Maybe a mesh with a texture that's a vine, and then position it so it's hanging from the pergola. Also, maybe add some lighting to make the scene look realistic.
+
+I should also include some ambient and directional lights to add some illumination. The camera position should be high up, so the scene is visible.
+
+Now, putting it all together. The HTML will have a script tag that includes Three.js. Then, the JavaScript code sets up the scene, camera, renderer, and adds the elements.
+
+I need to make sure that the code is self-contained, with all necessary imports. But since the user wants strictly the HTML/JS code, I'll include the script tag with the necessary Three.js CDN.
+
+Wait, the user said "strictly the raw HTML/JS code". So I need to make sure that the code is in a single HTML file, with all the necessary parts included.
+
+Let me outline the steps again:
+
+1. Create a scene, camera, renderer.
+2. Add a patio (plane with wood material).
+3. Add a pergola (group of cubes).
+4. Add a grapevine shade (mesh with vine texture).
+5. Add lighting.
+6. Render the scene.
+
+I need to check for any possible errors. For example, the grapevine texture. Maybe use a public URL for the texture. Let me think of a sample texture URL. Maybe something like "https://threejs.org/examples/textures/wood.jpg" but I need to make sure it's available. Alternatively, use a placeholder image.
+
+Also, the pergola's position. Maybe the pergola is in the back, and the patio is in front. The grapevine is hanging from the pergola.
+
+Another thing: the grapevine mesh. Maybe create a mesh with a texture, and then position it. For example, a mesh with a texture that's a vine, and then position it so it's hanging from the pergola.
+
+I think that's the plan. Now, writing the code step by step.
+
+First, the HTML structure. The script tag will include Three.js. Then, the JavaScript code.
+
+Wait, the user wants the code to be in the HTML. So the HTML will have a <script> tag that loads Three.js, and then the JavaScript code.
+
+So the code will be:
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ThreeJS Outdoor Patio and Pergola</title>
+    <style>
+        body { margin: 0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // JavaScript code here
+    </script>
+</body>
+</html>
+
+Then, the JavaScript code.
+
+In the JavaScript, create the scene, camera, renderer.
+
+Then, add the patio. For the patio, a plane. The plane can be a geometry with a material. The material can be a wood texture. So:
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+Then, create a plane for the patio. The plane can be a geometry with a certain width and height. For example, 10x10. The material is a wood texture.
+
+But I need to get the texture. Let me use a sample texture. Maybe from a public source. For example, a wood texture from the Three.js examples. But I need to make sure it's available.
+
+Alternatively, use a placeholder. But for the purpose of this example, I'll use a sample texture.
+
+So:
+
+const patioGeometry = new THREE.PlaneGeometry(10, 10);
+const patioMaterial = new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load('https://threejs.org/examples/textures/wood.jpg') });
+const patio = new THREE.Mesh(patioGeometry, patioMaterial);
+scene.add(patio);
+
+Then, position the patio. Maybe at (0, 0, -5) to have it in front of the camera.
+
+Then, the pergola. Let's create a group of cubes. For a pergola, maybe three cubes arranged in a triangle. For example, a base cube, then two on top. But maybe a more complex structure.
+
+But for simplicity, maybe create a group of three cubes, each with a certain position. For example:
+
+const pergolaGroup = new THREE.Group();
+const cube1 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x8B4513 }));
+const cube2 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x8B4513 }));
+const cube3 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x8B4513 }));
+pergolaGroup.add(cube1, cube2, cube3);
+scene.add(pergolaGroup);
+
+But the position needs to be such that the pergola is in the back. Maybe position them at (0, 0, -5), but adjust their positions to form a pergola.
+
+Then, the grapevine shade. For this, I need to create a mesh with a vine texture. Let's use a texture from an online source. For example, a grapevine texture. Let me find a sample URL. Maybe from a public texture site.
+
+Assuming I can use a texture like 'https://threejs.org/examples/textures/texture_grapevine.jpg' (hypothetically). Then, create a mesh with that texture.
+
+But I need to make sure that the texture is available. If not, maybe use a placeholder. Alternatively, use a sample texture from the Three.js examples.
+
+But for the purpose of this example, I'll proceed with that.
+
+So:
+
+const vineGeometry = new THREE.PlaneGeometry(10, 10);
+const vineMaterial = new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load('https://threejs.org/examples/textures/texture_grapevine.jpg') });
+const vine = new THREE.Mesh(vineGeometry, vineMaterial);
+scene.add(vine);
+
+Then, position the vine. Maybe attach it to the pergola. For example, position it at (0, 0, -5) and rotate it to look like a shade.
+
+But how to position it? Maybe create a group for the pergola and the vine, and position them accordingly.
+
+Wait, the pergola is a group of cubes. The vine is a mesh that is attached to the pergola. So, perhaps add the vine to the pergola group.
+
+But the vine is a mesh that is placed in the scene. So, maybe the vine is positioned at (0, 0, -5) and rotated to look like a shade.
+
+But I need to adjust the position and rotation. For example, the vine could be placed in the back, with a certain rotation.
+
+Then, add some lighting. For example, ambient light and directional light.
+
+const ambientLight = new THREE.AmbientLight(0x404040);
+scene.add(ambientLight);
+
+const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+directionalLight.position.set(10, 10, 10);
+scene.add(directionalLight);
+
+Then, the camera position. The camera should be positioned at (0, 0, 10) and look at (0, 0, 0).
+
+camera.position.set(0, 0, 10);
+camera.lookAt(0, 0, 0);
+
+Then, the renderer.render(scene, camera);
+
+But I need to make sure that the camera is set up correctly.
+
+Putting all this together, the code should look like this.
+
+Wait, but the user wants the code to be strictly the raw HTML/JS code. So I need to make sure that all

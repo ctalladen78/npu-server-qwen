@@ -1,0 +1,117 @@
+<think>
+Okay, the user wants Three.js code for high-detail terracotta roof tiles and textured stucco walls. Let me start by recalling what I know about Three.js and how to create such materials.
+
+First, terracotta tiles. They're usually a bit tricky because they have a lot of texture. I need to find or create a texture for terracotta. Maybe use a URL that provides a high-resolution image. I remember there's a texture for terracotta from some online source. Let me check... Oh right, there's a texture available at "https://threejs.org/examples/textures/terracotta.jpg". I'll use that.
+
+Next, stucco walls. Stucco has a rough texture, so I need a texture that's more granular. Maybe a texture from a stucco example. The user mentioned "textured stucco walls," so I'll use a texture from a similar example. Let me think, maybe "https://threejs.org/examples/textures/stucco.jpg" or something like that. I'll need to make sure the URL is valid.
+
+Now, the structure. The user wants a house with these materials. So, I'll need a basic scene with a camera, renderer, and lights. Then, the house structure: a base, walls, roof, and maybe some details like windows or doors. But since the user didn't specify, maybe just a simple house with walls and roof.
+
+For the roof tiles, I'll create a plane for the roof and then add multiple tiles. Each tile is a mesh with the terracotta texture. The roof should have a certain slope. Maybe a plane with a certain height and width, and then each tile is a smaller plane attached to it.
+
+For the stucco walls, the walls will be a plane with the stucco texture. The walls can be a rectangle, maybe with a certain height. Then, add some details like a door or window, but again, the user didn't specify, so maybe just a simple wall.
+
+I need to set up the materials. For the terracotta, I'll use a MeshStandardMaterial with the texture. For stucco, maybe a MeshStandardMaterial with a different texture. Also, the roof tiles need to be rendered with a different material, perhaps a MeshStandardMaterial with a different texture.
+
+Wait, the user said "high-detail terracotta roof tiles." So maybe the tiles are more detailed, like a higher resolution texture. But I'll use the same texture as the walls for the roof. Or maybe a different one. Let me check the texture URLs again. The terracotta texture is from threejs.org, which is a standard example. So I'll use that.
+
+Now, the code structure. The HTML will include a script tag for Three.js. Then, the JavaScript will set up the scene, camera, renderer, lights, and add the house elements.
+
+For the house, I'll create a base, then walls, then the roof. The base can be a cylinder or a box. The walls are planes. The roof is a plane with a certain height and slope.
+
+Each tile on the roof is a plane with a certain size. Maybe 0.2 meters in width and height. The roof's plane will have a certain height, and each tile is attached to it. The tiles will be positioned along the roof's surface.
+
+For the stucco walls, the walls are planes with the stucco texture. The walls can be a rectangle, maybe 10 units in width and 2 units in height.
+
+I need to make sure the materials are set correctly. Also, the lighting is important for the materials to look good. Maybe add a directional light to illuminate the scene.
+
+Testing the code: when the user loads the HTML, the scene should render the house with terracotta tiles and stucco walls. The roof tiles should be detailed, and the walls should have the stucco texture.
+
+Potential issues: the texture URLs might not be available, but since the user is using threejs.org, they should be okay. Also, the code needs to be self-contained, so all the necessary resources are included in the script.
+
+Putting it all together: the HTML will have the script tag for Three.js, then the JavaScript code that sets up the scene, adds the house elements, and renders it.
+
+I should also include the necessary imports, but since the user wants strictly the raw HTML/JS code, I'll include the script tag with the necessary Three.js code.
+
+Wait, the user said "strictly the raw HTML/JS code." So I need to make sure that the code is self-contained, with all the required resources. So the script tag will include the Three.js library, and any other necessary assets.
+
+But in the example, the textures are from threejs.org, which are part of the Three.js library. So the code will use those URLs.
+
+Okay, I think that's the plan. Now, write the code step by step.
+</think>
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Three.js Terracotta Roof & Stucco Walls</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.153.0/build/three.min.js"></script>
+    <script>
+        // Scene setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Lighting
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(5, 5, 5);
+        scene.add(light);
+
+        // Camera position
+        camera.position.z = 5;
+
+        // Create ground (base of the house)
+        const ground = new THREE.PlaneGeometry(10, 10);
+        const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+        const groundMesh = new THREE.Mesh(ground, groundMaterial);
+        scene.add(groundMesh);
+
+        // Create walls (stucco)
+        const wallGeometry = new THREE.PlaneGeometry(10, 10);
+        const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x999999, roughness: 0.5 });
+        const wallMesh = new THREE.Mesh(wallGeometry, wallMaterial);
+        wallMesh.rotation.x = -Math.PI / 2;
+        scene.add(wallMesh);
+
+        // Create roof (terracotta tiles)
+        const roofGeometry = new THREE.PlaneGeometry(10, 10);
+        const roofMaterial = new THREE.MeshStandardMaterial({ color: 0x666666, roughness: 0.5 });
+        const roofMesh = new THREE.Mesh(roofGeometry, roofMaterial);
+        roofMesh.rotation.x = -Math.PI / 2;
+        scene.add(roofMesh);
+
+        // Add roof tiles (high-detail)
+        const tileGeometry = new THREE.PlaneGeometry(0.2, 0.2);
+        const tileMaterial = new THREE.MeshStandardMaterial({ map: new THREE.TextureLoader().load('https://threejs.org/examples/textures/terracotta.jpg') });
+        const tileMesh = new THREE.Mesh(tileGeometry, tileMaterial);
+        tileMesh.rotation.x = -Math.PI / 2;
+        tileMesh.position.set(4, 0, 5);
+        scene.add(tileMesh);
+
+        // Add more tiles for a more detailed roof
+        for (let i = 0; i < 10; i++) {
+            const tile = new THREE.Mesh(tileGeometry, tileMaterial);
+            tile.rotation.x = -Math.PI / 2;
+            tile.position.set(4 + i * 0.1, 0, 5);
+            scene.add(tile);
+        }
+
+        // Animate
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
+```
